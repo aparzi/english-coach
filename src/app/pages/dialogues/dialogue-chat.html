@@ -1,0 +1,136 @@
+@if (dialogue(); as d) {
+  <div class="chat">
+    <header class="chat-head">
+      <a routerLink="/dialogues" class="icon-btn" aria-label="Indietro">←</a>
+      <div class="avatar">{{ d.emoji }}</div>
+      <div class="spacer who">
+        <b>{{ d.title }}</b>
+        <span class="small muted">{{ d.partner }}</span>
+      </div>
+      <button class="icon-btn" [class.on]="showIt()" (click)="showIt.set(!showIt())" aria-label="Mostra traduzioni">
+        🇮🇹
+      </button>
+    </header>
+
+    <div class="msgs" #scroller>
+      <div class="setting">
+        <span>🎬</span>
+        <p class="small">{{ d.setting }}</p>
+      </div>
+
+      @for (m of messages(); track $index; let i = $index) {
+        @switch (m.from) {
+          @case ('bot') {
+            <div class="msg bot enter" (click)="toggleReveal(i)">
+              <div class="bubble">
+                <p>{{ m.en }}</p>
+                @if (showIt() || revealed().has(i)) {
+                  <p class="tr">{{ m.it }}</p>
+                }
+              </div>
+              <app-speak [text]="m.en" />
+            </div>
+          }
+          @case ('me') {
+            <div class="msg me enter">
+              <div class="bubble">
+                <p>{{ m.en }}</p>
+                @if (showIt() && m.it) {
+                  <p class="tr">{{ m.it }}</p>
+                }
+              </div>
+            </div>
+          }
+          @case ('coach') {
+            <div [class]="'msg coach enter ' + (m.tone ?? 'warn')">
+              <span class="coach-ico">🧑‍🏫</span>
+              <p>{{ m.en }}</p>
+            </div>
+          }
+        }
+      }
+
+      @if (typing()) {
+        <div class="msg bot">
+          <div class="bubble typing"><span></span><span></span><span></span></div>
+        </div>
+      }
+
+      @if (finished()) {
+        <div class="card result enter">
+          <div class="trophy">{{ finalScore() >= 90 ? '🏆' : finalScore() >= 70 ? '🎉' : '💪' }}</div>
+          <h2>Dialogo completato!</h2>
+          <p class="muted">Punteggio {{ finalScore() }}% · +{{ earned() }} XP</p>
+          <div class="stack">
+            <button class="btn" (click)="restart()">Rifai il dialogo</button>
+            <a routerLink="/dialogues" class="btn ghost">Altri dialoghi</a>
+          </div>
+        </div>
+      }
+    </div>
+
+    @if (!finished()) {
+      <footer class="composer">
+        <div class="modes">
+          <button [class.on]="mode() === 'choose'" (click)="mode.set('choose')">👆 Scegli</button>
+          <button [class.on]="mode() === 'type'" (click)="mode.set('type')">⌨️ Scrivi</button>
+          @if (speech.canListen) {
+            <button [class.on]="mode() === 'speak'" (click)="mode.set('speak')">🎙️ Parla</button>
+          }
+        </div>
+
+        @switch (mode()) {
+          @case ('choose') {
+            <div class="replies">
+              @for (o of options(); track o.en) {
+                <button class="option reply" [disabled]="busy()" (click)="choose(o)">
+                  {{ o.en }}
+                  @if (showIt()) {
+                    <small class="tr">{{ o.it }}</small>
+                  }
+                </button>
+              } @empty {
+                <p class="small muted wait">…</p>
+              }
+            </div>
+          }
+          @case ('type') {
+            <form class="type-row" (ngSubmit)="sendTyped()">
+              <input
+                class="text-input"
+                name="draft"
+                [ngModel]="draft()" (ngModelChange)="draft.set($event)"
+                placeholder="Rispondi in inglese…"
+                autocomplete="off"
+                [disabled]="busy() || options().length === 0"
+              />
+              <button class="send" type="submit" [disabled]="busy() || !draft().trim()">➤</button>
+            </form>
+            <p class="small muted hint">Scrivi liberamente: capisco anche risposte simili a quelle attese.</p>
+          }
+          @case ('speak') {
+            <div class="speak-area">
+              <button
+                class="mic"
+                [class.live]="speech.listening()"
+                (click)="talk()"
+                [disabled]="busy() || options().length === 0"
+              >
+                🎙️
+              </button>
+              <p class="small muted">
+                @if (speech.listening()) {
+                  Ti ascolto… parla in inglese
+                } @else if (heard()) {
+                  Ho sentito: “{{ heard() }}”
+                } @else {
+                  Tocca il microfono e rispondi a voce
+                }
+              </p>
+            </div>
+          }
+        }
+      </footer>
+    }
+  </div>
+}

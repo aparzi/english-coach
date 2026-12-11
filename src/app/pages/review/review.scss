@@ -1,0 +1,114 @@
+.stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  text-align: center;
+}
+.stat {
+  display: flex;
+  flex-direction: column;
+}
+.stat b {
+  font-family: var(--display);
+  font-size: 1.9rem;
+}
+.stat span {
+  font-size: 0.76rem;
+  color: var(--ink-soft);
+  font-weight: 700;
+}
+
+.bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+  height: 130px;
+  margin: 14px 0 10px;
+}
+.bar-col {
+  flex: 1;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 4px;
+}
+.bar {
+  width: 100%;
+  border-radius: 8px 8px 4px 4px;
+  background: var(--warn);
+  transition: height 0.5s ease;
+}
+.bar.mastered {
+  background: var(--good);
+}
+.bar-n {
+  font-size: 0.78rem;
+  font-weight: 800;
+}
+.bar-l {
+  font-size: 0.72rem;
+  color: var(--ink-soft);
+  font-weight: 700;
+}
+
+.flip-wrap {
+  perspective: 1200px;
+  cursor: pointer;
+}
+.flip {
+  position: relative;
+  min-height: 340px;
+  transform-style: preserve-3d;
+  transition: transform 0.5s cubic-bezier(0.3, 0.7, 0.3, 1);
+}
+.flip.flipped {
+  transform: rotateY(180deg);
+}
+.face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 22px;
+}
+.back {
+  transform: rotateY(180deg);
+}
+.face-main {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.face-main h1 {
+  font-size: 2.2rem;
+  word-break: break-word;
+}
+.tap {
+  text-align: center;
+}
+.it {
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: var(--accent);
+}
+.ex {
+  color: var(--ink-soft);
+  padding-top: 12px;
+  border-top: 1px dashed var(--line);
+}
+.grade {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.grade .btn {
+  padding: 0 10px;
+  font-size: 0.95rem;
+}

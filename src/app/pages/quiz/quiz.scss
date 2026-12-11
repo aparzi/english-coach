@@ -1,0 +1,49 @@
+.chip:disabled {
+  opacity: 0.4;
+}
+.modes {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+  gap: 8px;
+}
+.mode {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 14px 6px;
+  border-radius: 18px;
+  background: var(--surface);
+  border: 1.5px solid var(--line);
+  font-weight: 700;
+  font-size: 0.88rem;
+}
+.mode .emoji {
+  font-size: 1.6rem;
+}
+.mode.active {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+}
+.tip {
+  background: var(--blue-soft);
+  border-color: transparent;
+  box-shadow: none;
+}
+.center {
+  text-align: center;
+}
+.mistakes {
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.m-row {
+  padding: 6px 0;
+  border-bottom: 1px dashed var(--line);
+}
+.good-txt {
+  color: var(--good);
+  font-weight: 700;
+}

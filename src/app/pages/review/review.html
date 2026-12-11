@@ -1,0 +1,113 @@
+@if (!play()) {
+  <main class="page">
+    <header>
+      <p class="eyebrow">Flashcard</p>
+      <h1>Ripasso</h1>
+    </header>
+
+    <section class="card stats">
+      <div class="stat"><b>{{ store.dueWords().length }}</b><span>da ripassare oggi</span></div>
+      <div class="stat"><b>{{ learning() }}</b><span>in studio</span></div>
+      <div class="stat"><b>{{ store.masteredCount() }}</b><span>padroneggiate</span></div>
+    </section>
+
+    @if (store.learnedWords().length > 0) {
+      <section class="card">
+        <p class="eyebrow">Le tue parole per livello di memoria</p>
+        <div class="bars">
+          @for (b of boxes(); track b.i) {
+            @if (b.i > 0) {
+              <div class="bar-col">
+                <span class="bar-n">{{ b.n }}</span>
+                <div class="bar" [class.mastered]="b.i >= masteredBox" [style.height.%]="Math.max(b.h, 4)"></div>
+                <span class="bar-l">{{ b.i }}</span>
+              </div>
+            }
+          }
+        </div>
+        <p class="muted small">Ogni risposta giusta sposta la parola a destra: la rivedrai sempre più di rado (1, 2, 4, 7, 15, 30 giorni).</p>
+      </section>
+    }
+
+    <div class="stack">
+      @if (store.dueWords().length > 0) {
+        <a routerLink="/review/play" class="btn">Ripassa ora ({{ store.dueWords().length }})</a>
+      } @else {
+        <div class="card empty">
+          <div class="big">✨</div>
+          <h3>Niente da ripassare oggi</h3>
+          <p class="muted small">
+            @if (store.learnedWords().length === 0) {
+              Inizia imparando qualche parola nuova.
+            } @else {
+              Torna domani, oppure fai un ripasso libero.
+            }
+          </p>
+        </div>
+      }
+      @if (store.learnedWords().length >= 4) {
+        <a routerLink="/review/play" [queryParams]="{ free: 1 }" class="btn ghost">Ripasso libero (10 a caso)</a>
+      }
+      <a routerLink="/learn" class="btn ghost">🌱 Impara parole nuove</a>
+    </div>
+  </main>
+} @else {
+  <main class="page focus">
+    @if (!finished()) {
+      <app-session-header [value]="pos()" [total]="queue().length" back="/review" />
+      @if (card(); as c) {
+        @for (x of [c]; track pos()) {
+          <div class="flip-wrap enter" (click)="flip()">
+            <div class="flip" [class.flipped]="flipped()">
+              <div class="face front card">
+                <p class="eyebrow">{{ c.reverse ? 'Come si dice in inglese?' : 'Cosa significa?' }}</p>
+                <div class="face-main">
+                  <h1>{{ c.reverse ? c.word.it : c.word.en }}</h1>
+                  @if (!c.reverse) {
+                    <app-speak [text]="c.word.en" size="lg" />
+                  }
+                </div>
+                <p class="muted small tap">Tocca per girare la carta</p>
+              </div>
+              <div class="face back card">
+                <p class="eyebrow">Risposta</p>
+                <div class="face-main">
+                  <h1>{{ c.word.en }}</h1>
+                  <app-speak [text]="c.word.en" size="lg" />
+                </div>
+                <p class="it">{{ c.word.it }}</p>
+                <div class="row ex">
+                  <p class="spacer"><i>“{{ c.word.example }}”</i></p>
+                  <app-speak [text]="c.word.example" />
+                </div>
+              </div>
+            </div>
+          </div>
+        }
+      }
+      <div class="spacer"></div>
+      @if (flipped()) {
+        <div class="grade enter">
+          <button class="btn bad" (click)="grade(false)">😕 Non la sapevo</button>
+          <button class="btn good" (click)="grade(true)">😎 La sapevo</button>
+        </div>
+      } @else {
+        <button class="btn ghost" (click)="flip()">Mostra risposta</button>
+      }
+    } @else {
+      @if (total() === 0) {
+        <app-session-done emoji="✨" title="Tutto in ordine" subtitle="Non ci sono parole da ripassare adesso." [xp]="0" />
+      } @else {
+        <app-session-done
+          emoji="🧠"
+          title="Ripasso completato!"
+          subtitle="Le parole sbagliate torneranno presto, quelle giuste tra qualche giorno."
+          [xp]="right() * 2"
+          [accuracy]="accuracy()"
+        >
+          <a routerLink="/quiz/play" class="btn">Fai un quiz 🎯</a>
+        </app-session-done>
+      }
+    }
+  </main>
+}

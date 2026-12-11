@@ -1,0 +1,95 @@
+<main class="page">
+  <header class="topbar">
+    <div class="spacer">
+      <p class="eyebrow">English Coach</p>
+      <h1>{{ greeting() }}!</h1>
+    </div>
+    <div class="streak" [class.lit]="store.streak() > 0" title="Giorni consecutivi">
+      🔥 <b>{{ store.streak() }}</b>
+    </div>
+    <a routerLink="/settings" class="icon-btn" aria-label="Impostazioni">⚙️</a>
+  </header>
+
+  <section class="card goal enter">
+    <svg viewBox="0 0 80 80" class="ring" aria-hidden="true">
+      <circle cx="40" cy="40" r="34" class="ring-bg" />
+      <circle
+        cx="40"
+        cy="40"
+        r="34"
+        class="ring-fg"
+        [attr.stroke-dasharray]="ring().c"
+        [attr.stroke-dashoffset]="ring().offset"
+      />
+    </svg>
+    <div class="ring-label">
+      @if (store.goalProgress() >= 1) {
+        <span class="done">✓</span>
+      } @else {
+        <b>{{ store.todayXp() }}</b><span class="muted small">/{{ store.settings().dailyGoal }}</span>
+      }
+    </div>
+    <div class="goal-text">
+      <p class="eyebrow">Obiettivo di oggi</p>
+      @if (store.goalProgress() >= 1) {
+        <h3>Obiettivo raggiunto! 🎉</h3>
+        <p class="muted small">Ottimo lavoro, continua così.</p>
+      } @else {
+        <h3>Ancora {{ store.settings().dailyGoal - store.todayXp() }} XP</h3>
+        <p class="muted small">Totale: {{ store.xp() }} XP · {{ store.masteredCount() }} parole padroneggiate</p>
+      }
+    </div>
+  </section>
+
+  @if (store.dueWords().length > 0) {
+    <a routerLink="/review/play" class="card cta enter">
+      <span class="cta-emoji">🃏</span>
+      <div class="spacer">
+        <h3>{{ store.dueWords().length }} parole da ripassare</h3>
+        <p class="small">Il ripasso al momento giusto le fissa in memoria.</p>
+      </div>
+      <span class="arrow">→</span>
+    </a>
+  }
+
+  <section class="modes">
+    <a routerLink="/learn" class="mode m-learn enter" style="animation-delay: 40ms">
+      <span class="m-emoji">🌱</span>
+      <h3>Parole nuove</h3>
+      <p class="small">{{ newAvailable() }} da scoprire · {{ store.settings().level }}</p>
+    </a>
+    <a routerLink="/quiz/play" class="mode m-quiz enter" style="animation-delay: 80ms">
+      <span class="m-emoji">🎯</span>
+      <h3>Quiz veloce</h3>
+      <p class="small">10 domande miste</p>
+    </a>
+    <a routerLink="/dialogues" class="mode m-chat enter" style="animation-delay: 120ms">
+      <span class="m-emoji">💬</span>
+      <h3>Conversa</h3>
+      <p class="small">{{ dialoguesDone() }}/{{ dialoguesTotal }} dialoghi completati</p>
+    </a>
+    <a routerLink="/review" class="mode m-cards enter" style="animation-delay: 160ms">
+      <span class="m-emoji">🃏</span>
+      <h3>Flashcard</h3>
+      <p class="small">{{ store.learnedWords().length }}/{{ totalWords }} parole studiate</p>
+    </a>
+  </section>
+
+  @if (wordOfDay(); as w) {
+    <section class="card wod enter" style="animation-delay: 200ms">
+      <div class="row">
+        <p class="eyebrow spacer">Parola del giorno · {{ topicOf(w.topic).emoji }} {{ topicOf(w.topic).label }}</p>
+        <span class="chip">{{ w.level }}</span>
+      </div>
+      <div class="row">
+        <h2 class="spacer">{{ w.en }}</h2>
+        <app-speak [text]="w.en" />
+      </div>
+      <p class="it">{{ w.it }}</p>
+      <div class="example row">
+        <p class="spacer"><i>“{{ w.example }}”</i></p>
+        <app-speak [text]="w.example" />
+      </div>
+    </section>
+  }
+</main>

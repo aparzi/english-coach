@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" fill="#1c2633"/>
+  <g transform="translate(256 262)">
+    <path d="M-150,-120 h300 a40,40 0 0 1 40,40 v150 a40,40 0 0 1 -40,40 h-150 l-80,64 v-64 h-70 a40,40 0 0 1 -40,-40 v-150 a40,40 0 0 1 40,-40z" fill="#e4572e"/>
+    <text x="0" y="40" text-anchor="middle" font-family="Georgia, serif" font-weight="700" font-size="150" fill="#f5efe4">Ab</text>
+  </g>
+  <circle cx="390" cy="118" r="34" fill="#e9a23b"/>
+</svg>

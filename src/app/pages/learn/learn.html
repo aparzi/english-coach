@@ -1,0 +1,106 @@
+@switch (phase()) {
+  @case ('pick') {
+    <main class="page focus">
+      <header class="topbar">
+        <a routerLink="/" class="icon-btn" aria-label="Indietro">←</a>
+        <h2 class="spacer">Parole nuove</h2>
+      </header>
+
+      <section class="stack">
+        <p class="eyebrow">Livello</p>
+        <div class="levels">
+          @for (l of levels; track l) {
+            <button class="lvl" [class.active]="level() === l" (click)="setLevel(l)">{{ l }}</button>
+          }
+        </div>
+      </section>
+
+      <section class="stack">
+        <p class="eyebrow">Argomento</p>
+        <div class="topics">
+          <button class="topic" [class.active]="topic() === null" (click)="topic.set(null)">
+            <span>🎲</span> Misto
+          </button>
+          @for (t of topicsForLevel(); track t.key) {
+            <button class="topic" [class.active]="topic() === t.key" (click)="topic.set(t.key)">
+              <span>{{ t.emoji }}</span> {{ t.label }} <small>{{ t.n }}</small>
+            </button>
+          }
+        </div>
+      </section>
+
+      <div class="spacer"></div>
+
+      @if (available().length > 0) {
+        <p class="muted small center">Imparerai {{ available().length < 5 ? available().length : 5 }} parole, poi un mini-test.</p>
+        <button class="btn" (click)="start()">Inizia 🌱</button>
+      } @else {
+        <div class="card empty">
+          <div class="big">🏅</div>
+          <h3>Hai visto tutte le parole di questo livello!</h3>
+          <p class="muted small">Prova il livello successivo o ripassa le flashcard.</p>
+        </div>
+      }
+    </main>
+  }
+
+  @case ('study') {
+    <main class="page focus">
+      <app-session-header [value]="index()" [total]="batch().length" back="/learn" />
+      @if (current(); as w) {
+        @for (x of [w]; track x.id) {
+          <article class="card word-card enter">
+            <div class="row">
+              <span class="chip">{{ topicOf(w.topic).emoji }} {{ topicOf(w.topic).label }}</span>
+              <span class="spacer"></span>
+              <span class="chip">{{ w.level }}</span>
+            </div>
+            <div class="word-main">
+              <h1 class="en">{{ w.en }}</h1>
+              <app-speak [text]="w.en" size="lg" />
+            </div>
+            <p class="it">{{ w.it }}</p>
+            <div class="example">
+              <p class="eyebrow">Esempio</p>
+              <div class="row">
+                <p class="spacer"><i>“{{ w.example }}”</i></p>
+                <app-speak [text]="w.example" />
+              </div>
+            </div>
+          </article>
+        }
+      }
+      <div class="spacer"></div>
+      <div class="stack">
+        <button class="btn" (click)="advance()">Avanti</button>
+        <button class="btn ghost" (click)="knowIt()">La conosco già</button>
+      </div>
+    </main>
+  }
+
+  @case ('check') {
+    <main class="page focus">
+      <app-session-header [value]="qIndex()" [total]="questions().length" back="/learn" />
+      <p class="chip check-chip">✍️ Mini-test</p>
+      @if (questions()[qIndex()]; as q) {
+        @for (x of [q]; track qIndex()) {
+          <app-question [question]="x" (next)="onAnswer($event.correct)" />
+        }
+      }
+    </main>
+  }
+
+  @case ('done') {
+    <main class="page focus">
+      <app-session-done
+        emoji="🌱"
+        title="Parole aggiunte!"
+        subtitle="Le rivedrai domani nel ripasso, al momento giusto per ricordarle."
+        [xp]="earned()"
+        [accuracy]="questions().length ? accuracy() : null"
+      >
+        <button class="btn" (click)="phase.set('pick')">Altre parole</button>
+      </app-session-done>
+    </main>
+  }
+}

@@ -1,0 +1,80 @@
+.levels {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+.lvl {
+  min-height: 52px;
+  border-radius: 16px;
+  background: var(--surface);
+  border: 1.5px solid var(--line);
+  font-weight: 800;
+  font-size: 1.05rem;
+}
+.lvl.active {
+  background: var(--ink);
+  color: var(--bg);
+  border-color: var(--ink);
+}
+
+.topics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.topic {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 14px;
+  border-radius: 14px;
+  background: var(--surface);
+  border: 1.5px solid var(--line);
+  font-weight: 650;
+}
+.topic small {
+  color: var(--ink-soft);
+  font-weight: 700;
+}
+.topic.active {
+  background: var(--good-soft);
+  border-color: var(--good);
+}
+.center {
+  text-align: center;
+}
+
+.word-card {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 22px;
+}
+.word-main {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  justify-content: space-between;
+  margin-top: 18px;
+}
+.en {
+  font-size: 2.4rem;
+  word-break: break-word;
+}
+.it {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--accent);
+}
+.example {
+  margin-top: 10px;
+  padding-top: 14px;
+  border-top: 1px dashed var(--line);
+  color: var(--ink-soft);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.check-chip {
+  align-self: flex-start;
+}
