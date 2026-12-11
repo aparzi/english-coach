@@ -2,6 +2,8 @@
 
 La tua app personale per imparare l'inglese. È un'app web in Angular 22, pensata prima di tutto per il telefono e installabile come app (PWA). Funziona anche offline.
 
+🔗 **https://aparzi.github.io/english-coach/**
+
 ## Cosa c'è dentro
 
 | Modalità | Cosa fa |
@@ -15,43 +17,6 @@ La tua app personale per imparare l'inglese. È un'app web in Angular 22, pensat
 In più trovi XP, la serie di giorni consecutivi 🔥, un obiettivo giornaliero, la parola del giorno, la modalità scura automatica e l'export/import dei progressi.
 
 Contenuti: circa 240 parole (con phrasal verbs, falsi amici e modi di dire) e 8 dialoghi.
-
-## Avviarla sul computer
-
-```bash
-npm install
-npm start          # http://localhost:4200
-```
-
-Nota: la modalità offline (service worker) si attiva solo nella build di produzione:
-
-```bash
-npm run build
-npx http-server dist/english-coach/browser -p 8080
-```
-
-## Installarla sul telefono
-
-Una PWA deve essere servita in **HTTPS**. Il modo più rapido è un hosting statico gratuito.
-
-**Opzione A, Netlify Drop (senza account tecnico, 2 minuti)**
-1. `npm run build`
-2. Vai su https://app.netlify.com/drop e trascina la cartella `dist/english-coach/browser`.
-3. Apri il link che ti dà dal telefono.
-
-**Opzione B, Vercel o Netlify collegati a GitHub**
-Carica il progetto su un repository GitHub e importalo su Vercel o Netlify. I file `vercel.json` e `netlify.toml` sono già configurati. Da lì in poi, ogni push aggiorna l'app.
-
-**Opzione C, GitHub Pages (gratis, aggiornamento automatico)**
-1. Crea un repository su GitHub, ad esempio `english-coach`, e caricaci il contenuto del progetto (anche la cartella nascosta `.github`).
-2. Nel repository vai su *Settings → Pages → Build and deployment → Source* e scegli **GitHub Actions**.
-3. Ogni push su `main` compila e pubblica l'app su `https://tuonome.github.io/english-coach/`. Puoi seguire l'avanzamento nella scheda *Actions*.
-
-Il workflow `.github/workflows/deploy.yml` imposta da solo la sottocartella giusta e crea il `404.html` che serve ai link interni.
-
-**Poi, dal telefono:**
-- **Android (Chrome):** menu ⋮ → *Installa app* / *Aggiungi a schermata Home*
-- **iPhone (Safari):** tasto Condividi → *Aggiungi alla schermata Home*
 
 ## Dove modificare i contenuti
 
