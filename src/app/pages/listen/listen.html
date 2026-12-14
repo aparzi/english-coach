@@ -1,0 +1,96 @@
+@if (!play()) {
+  <main class="page">
+    <header>
+      <p class="eyebrow">Allena l'orecchio</p>
+      <h1>Ascolto</h1>
+    </header>
+
+    <section class="stack">
+      <p class="eyebrow">Che parole?</p>
+      <div class="chips">
+        <button
+          class="chip"
+          [class.active]="pickedSource() === 'mine'"
+          [disabled]="!canUseMine()"
+          (click)="pickedSource.set('mine')"
+        >
+          ⭐ Le mie parole ({{ store.learnedWords().length }})
+        </button>
+        @for (l of levels; track l) {
+          <button class="chip" [class.active]="pickedSource() === l" (click)="pickedSource.set(l)">
+            Livello {{ l }}
+          </button>
+        }
+      </div>
+    </section>
+
+    <section class="stack">
+      <p class="eyebrow">Tipo di esercizio</p>
+      <div class="modes">
+        @for (m of modes; track m.key) {
+          <button
+            class="mode"
+            [class.active]="pickedMode() === m.key"
+            (click)="pickedMode.set(m.key)"
+          >
+            <span class="emoji">{{ m.emoji }}</span>
+            <span>{{ m.label }}</span>
+          </button>
+        }
+      </div>
+    </section>
+
+    <div class="card tip">
+      <p class="small">
+        💡 <b>Parole</b> fa ascoltare la parola singola, <b>Frasi</b> l'intera frase di esempio da
+        scrivere a orecchio. Puoi sempre riascoltare anche al rallentatore 🐢.
+      </p>
+    </div>
+
+    <button class="btn" (click)="start()">Inizia l'ascolto 👂</button>
+  </main>
+} @else {
+  <main class="page focus">
+    @if (!finished()) {
+      <app-session-header [value]="index()" [total]="questions().length" back="/listen" />
+      @if (questions()[index()]; as q) {
+        @for (x of [q]; track index()) {
+          <app-question [question]="x" (next)="onAnswer($event.correct)" />
+        }
+      }
+    } @else {
+      <app-session-done
+        [emoji]="accuracy() === 100 ? '🏆' : accuracy() >= 70 ? '🎉' : '💪'"
+        [title]="
+          accuracy() === 100
+            ? 'Perfetto!'
+            : accuracy() >= 70
+              ? 'Ottimo lavoro!'
+              : 'Continua ad allenarti!'
+        "
+        [subtitle]="right() + ' risposte giuste su ' + questions().length"
+        [xp]="xp()"
+        [accuracy]="accuracy()"
+      >
+        @if (mistakes().length > 0) {
+          <div class="card mistakes">
+            <p class="eyebrow">Da rivedere</p>
+            @for (q of mistakes(); track q.word.id) {
+              <div class="row m-row">
+                <b>{{ q.word.en }}</b>
+                <span class="spacer"></span>
+                <span class="muted">{{ q.word.it }}</span>
+              </div>
+            }
+            @if (newMistakes() > 0 && !addedMistakes()) {
+              <button class="btn ghost" (click)="addMistakes()">+ Aggiungi al ripasso</button>
+            } @else if (addedMistakes()) {
+              <p class="small good-txt">✓ Aggiunte alle tue flashcard</p>
+            }
+          </div>
+        }
+        <button class="btn" (click)="restart()">Un altro giro</button>
+      </app-session-done>
+    }
+  </main>
+}

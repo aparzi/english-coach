@@ -26,7 +26,9 @@
       @if (store.goalProgress() >= 1) {
         <span class="done">✓</span>
       } @else {
-        <b>{{ store.todayXp() }}</b><span class="muted small">/{{ store.settings().dailyGoal }}</span>
+        <b>{{ store.todayXp() }}</b><span class="muted small"
+          >/{{ store.settings().dailyGoal }}</span
+        >
       }
     </div>
     <div class="goal-text">
@@ -36,7 +38,9 @@
         <p class="muted small">Ottimo lavoro, continua così.</p>
       } @else {
         <h3>Ancora {{ store.settings().dailyGoal - store.todayXp() }} XP</h3>
-        <p class="muted small">Totale: {{ store.xp() }} XP · {{ store.masteredCount() }} parole padroneggiate</p>
+        <p class="muted small">
+          Totale: {{ store.xp() }} XP · {{ store.masteredCount() }} parole padroneggiate
+        </p>
       }
     </div>
   </section>
@@ -73,12 +77,21 @@
       <h3>Flashcard</h3>
       <p class="small">{{ store.learnedWords().length }}/{{ totalWords }} parole studiate</p>
     </a>
+    <a routerLink="/words" class="mode m-words enter" style="animation-delay: 200ms">
+      <span class="m-emoji">📚</span>
+      <div class="spacer">
+        <h3>Parole</h3>
+        <p class="small">{{ totalWords }} parole nel dizionario</p>
+      </div>
+    </a>
   </section>
 
   @if (wordOfDay(); as w) {
-    <section class="card wod enter" style="animation-delay: 200ms">
+    <section class="card wod enter" style="animation-delay: 240ms">
       <div class="row">
-        <p class="eyebrow spacer">Parola del giorno · {{ topicOf(w.topic).emoji }} {{ topicOf(w.topic).label }}</p>
+        <p class="eyebrow spacer">
+          Parola del giorno · {{ topicOf(w.topic).emoji }} {{ topicOf(w.topic).label }}
+        </p>
         <span class="chip">{{ w.level }}</span>
       </div>
       <div class="row">
@@ -87,7 +100,9 @@
       </div>
       <p class="it">{{ w.it }}</p>
       <div class="example row">
-        <p class="spacer"><i>“{{ w.example }}”</i></p>
+        <p class="spacer">
+          <i>“{{ w.example }}”</i>
+        </p>
         <app-speak [text]="w.example" />
       </div>
     </section>

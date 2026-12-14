@@ -136,7 +136,7 @@ export class App {
     { path: '/review', icon: '🃏', label: 'Ripasso' },
     { path: '/quiz', icon: '🎯', label: 'Quiz' },
     { path: '/dialogues', icon: '💬', label: 'Dialoghi' },
-    { path: '/words', icon: '📚', label: 'Parole' },
+    { path: '/listen', icon: '👂', label: 'Ascolto' },
   ];
 
   readonly due = computed(() => this.store.dueWords().length);
@@ -152,6 +152,6 @@ export class App {
   /** Durante un esercizio nascondiamo la tab bar per concentrarsi. */
   readonly focusMode = computed(() => {
     const u = this.url();
-    return /^\/(learn|quiz\/play|review\/play|dialogues\/[^/]+)/.test(u);
+    return /^\/(learn|quiz\/play|listen\/play|review\/play|dialogues\/[^/]+)/.test(u);
   });
 }

@@ -115,6 +115,18 @@
 .m-cards {
   background: var(--warn-soft);
 }
+.m-words {
+  grid-column: 1 / -1;
+  flex-direction: row;
+  align-items: center;
+  min-height: auto;
+  gap: 14px;
+}
+.m-words .m-emoji {
+  margin-bottom: 0;
+  padding-bottom: 0;
+  font-size: 1.8rem;
+}
 
 .wod {
   display: flex;

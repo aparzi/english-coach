@@ -2,7 +2,7 @@ import { Word } from './models';
 import { WORDS } from '../data/words';
 import { blankOut, normalize, sample, shuffle, similarity } from './util';
 
-export type QuestionKind = 'en-it' | 'it-en' | 'listen' | 'type' | 'gap';
+export type QuestionKind = 'en-it' | 'it-en' | 'listen' | 'type' | 'gap' | 'dictation';
 
 export interface Question {
   kind: QuestionKind;
@@ -20,10 +20,13 @@ const TITLES: Record<QuestionKind, string> = {
   listen: 'Ascolta e scegli',
   type: 'Scrivi in inglese',
   gap: 'Completa la frase',
+  dictation: 'Ascolta e scrivi la frase',
 };
 
 function distractors(word: Word, field: 'en' | 'it', n = 3): string[] {
-  const sameLevel = WORDS.filter((w) => w.id !== word.id && w.level === word.level && w[field] !== word[field]);
+  const sameLevel = WORDS.filter(
+    (w) => w.id !== word.id && w.level === word.level && w[field] !== word[field],
+  );
   const sameTopic = sameLevel.filter((w) => w.topic === word.topic);
   // un po' di parole dello stesso argomento rendono il quiz meno banale
   const pick = [...sample(sameTopic, 2), ...sample(sameLevel, 6)].map((w) => w[field]);
@@ -63,6 +66,16 @@ export function makeQuestion(word: Word, kind: QuestionKind): Question {
       };
     case 'type':
       return { kind, word, title: TITLES[kind], prompt: word.it, options: [], answer: word.en };
+    case 'dictation':
+      return {
+        kind,
+        word,
+        title: TITLES[kind],
+        prompt: '',
+        speak: word.example,
+        options: [],
+        answer: word.example,
+      };
     case 'gap': {
       const gapped = blankOut(word.example, word.en) ?? word.example;
       const base = word.en.replace(/^to /, '');

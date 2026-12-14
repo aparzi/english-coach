@@ -1,4 +1,13 @@
-import { Component, ElementRef, effect, inject, input, output, signal, viewChild } from '@angular/core';
+import {
+  Component,
+  ElementRef,
+  effect,
+  inject,
+  input,
+  output,
+  signal,
+  viewChild,
+} from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Question, checkTyped } from '../core/questions';
 import { SpeechService } from '../core/speech.service';
@@ -9,7 +18,7 @@ export interface AnswerResult {
   correct: boolean;
 }
 
-/** Mostra una singola domanda (scelta multipla, ascolto, scrittura, completamento) e gestisce il feedback. */
+/** Mostra una singola domanda (scelta multipla, ascolto, scrittura, completamento, dettato) e gestisce il feedback. */
 @Component({
   selector: 'app-question',
   imports: [FormsModule, SpeakButton],
@@ -18,38 +27,37 @@ export interface AnswerResult {
     <div class="q enter">
       <p class="eyebrow">{{ q.title }}</p>
 
-      @switch (q.kind) {
-        @case ('listen') {
-          <div class="listen">
-            <button class="big-speak" type="button" (click)="speech.speak(q.speak!)">🔊</button>
-            <button class="slow" type="button" (click)="speech.speak(q.speak!, 0.6)">🐢 lento</button>
-          </div>
-        }
-        @case ('gap') {
-          <h2 class="prompt gap">{{ q.prompt }}</h2>
-          <p class="muted small">Suggerimento: {{ q.word.it }}</p>
-        }
-        @default {
-          <div class="row">
-            <h2 class="prompt spacer">{{ q.prompt }}</h2>
-            @if (q.kind === 'en-it') {
-              <app-speak [text]="q.prompt" size="lg" />
-            }
-          </div>
-        }
+      @if (q.kind === 'listen' || q.kind === 'dictation') {
+        <div class="listen">
+          <button class="big-speak" type="button" (click)="speech.speak(q.speak!)">🔊</button>
+          <button class="slow" type="button" (click)="speech.speak(q.speak!, 0.6)">🐢 lento</button>
+        </div>
+      } @else if (q.kind === 'gap') {
+        <h2 class="prompt gap">{{ q.prompt }}</h2>
+        <p class="muted small">Suggerimento: {{ q.word.it }}</p>
+      } @else {
+        <div class="row">
+          <h2 class="prompt spacer">{{ q.prompt }}</h2>
+          @if (q.kind === 'en-it') {
+            <app-speak [text]="q.prompt" size="lg" />
+          }
+        </div>
       }
 
-      @if (q.kind === 'type') {
+      @if (q.kind === 'type' || q.kind === 'dictation') {
         <form class="stack" (ngSubmit)="submitTyped()">
           <input
             #typed
             class="text-input"
-            [ngModel]="typedValue()" (ngModelChange)="typedValue.set($event)"
+            [ngModel]="typedValue()"
+            (ngModelChange)="typedValue.set($event)"
             name="typed"
             autocomplete="off"
             autocapitalize="off"
             spellcheck="false"
-            placeholder="Scrivi la risposta…"
+            [placeholder]="
+              q.kind === 'dictation' ? 'Scrivi quello che senti…' : 'Scrivi la risposta…'
+            "
             [disabled]="answered()"
           />
           @if (!answered()) {
@@ -75,21 +83,38 @@ export interface AnswerResult {
       }
 
       @if (answered()) {
-        <div class="feedback" [class.good]="result() !== 'wrong'" [class.bad]="result() === 'wrong'">
+        <div
+          class="feedback"
+          [class.good]="result() !== 'wrong'"
+          [class.bad]="result() === 'wrong'"
+        >
           @switch (result()) {
-            @case ('exact') { Perfetto! 🎉 }
-            @case ('close') { Quasi perfetto! Occhio all'ortografia. }
-            @default { Non proprio. }
+            @case ('exact') {
+              Perfetto! 🎉
+            }
+            @case ('close') {
+              Quasi perfetto! Occhio all'ortografia.
+            }
+            @default {
+              Non proprio.
+            }
           }
           <p>
             <b>{{ q.word.en }}</b> = {{ q.word.it }}
           </p>
           <div class="row ex">
-            <p class="spacer"><i>“{{ q.word.example }}”</i></p>
+            <p class="spacer">
+              <i>“{{ q.word.example }}”</i>
+            </p>
             <app-speak [text]="q.word.example" />
           </div>
         </div>
-        <button class="btn" type="button" [class.good]="result() !== 'wrong'" (click)="next.emit({ correct: result() !== 'wrong' })">
+        <button
+          class="btn"
+          type="button"
+          [class.good]="result() !== 'wrong'"
+          (click)="next.emit({ correct: result() !== 'wrong' })"
+        >
           Continua
         </button>
       }
@@ -160,10 +185,12 @@ export class QuestionView {
       this.answered.set(false);
       this.picked.set(null);
       this.typedValue.set('');
-      if (q.speak && (q.kind === 'listen' || this.store.settings().autoSpeak) && q.kind !== 'it-en') {
+      const alwaysSpeak = q.kind === 'listen' || q.kind === 'dictation';
+      if (q.speak && (alwaysSpeak || this.store.settings().autoSpeak) && q.kind !== 'it-en') {
         setTimeout(() => this.speech.speak(q.speak!), 250);
       }
-      if (q.kind === 'type') setTimeout(() => this.typedInput()?.nativeElement.focus(), 50);
+      if (q.kind === 'type' || q.kind === 'dictation')
+        setTimeout(() => this.typedInput()?.nativeElement.focus(), 50);
     });
   }
 
@@ -185,6 +212,7 @@ export class QuestionView {
 
   private afterAnswer(): void {
     if (navigator.vibrate) navigator.vibrate(this.result() === 'wrong' ? [40, 60, 40] : 25);
-    if (this.result() !== 'wrong' && this.question().kind !== 'en-it') this.speech.speak(this.question().word.en);
+    if (this.result() !== 'wrong' && this.question().kind !== 'en-it')
+      this.speech.speak(this.question().word.en);
   }
 }
