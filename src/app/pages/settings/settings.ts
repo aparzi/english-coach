@@ -4,6 +4,7 @@ import { StoreService } from '../../core/store.service';
 import { SpeechService } from '../../core/speech.service';
 import { LEVELS } from '../../data/words';
 import { Level } from '../../core/models';
+import { APP_VERSION } from '../../core/version';
 
 @Component({
   selector: 'app-settings',
@@ -19,7 +20,9 @@ import { Level } from '../../core/models';
         <p class="eyebrow">Il tuo livello</p>
         <div class="seg">
           @for (l of levels; track l) {
-            <button [class.on]="s().level === l" (click)="store.updateSettings({ level: l })">{{ l }}</button>
+            <button [class.on]="s().level === l" (click)="store.updateSettings({ level: l })">
+              {{ l }}
+            </button>
           }
         </div>
         <p class="muted small">{{ levelHint[s().level] }}</p>
@@ -29,7 +32,10 @@ import { Level } from '../../core/models';
         <p class="eyebrow">Obiettivo giornaliero</p>
         <div class="seg">
           @for (g of goals; track g.xp) {
-            <button [class.on]="s().dailyGoal === g.xp" (click)="store.updateSettings({ dailyGoal: g.xp })">
+            <button
+              [class.on]="s().dailyGoal === g.xp"
+              (click)="store.updateSettings({ dailyGoal: g.xp })"
+            >
               {{ g.label }}<small>{{ g.xp }} XP</small>
             </button>
           }
@@ -70,13 +76,21 @@ import { Level } from '../../core/models';
             (change)="store.updateSettings({ autoSpeak: $any($event.target).checked })"
           />
         </label>
-        <button class="btn ghost" (click)="speech.speak('Hello! This is how I sound. I can also say numbers, like twenty-three.')">🔊 Prova la voce</button>
+        <button
+          class="btn ghost"
+          (click)="
+            speech.speak('Hello! This is how I sound. I can also say numbers, like twenty-three.')
+          "
+        >
+          🔊 Prova la voce
+        </button>
       </section>
 
       <section class="card stack">
         <p class="eyebrow">I tuoi dati</p>
         <p class="muted small">
-          I progressi sono salvati solo su questo dispositivo. Esportali per fare un backup o passarli a un altro telefono.
+          I progressi sono salvati solo su questo dispositivo. Esportali per fare un backup o
+          passarli a un altro telefono.
         </p>
         <div class="row">
           <button class="btn ghost" (click)="exportData()">⬇️ Esporta</button>
@@ -89,11 +103,14 @@ import { Level } from '../../core/models';
           <p class="small msg">{{ message() }}</p>
         }
         @if (!confirmingReset()) {
-          <button class="btn bad" (click)="confirmingReset.set(true)">Azzera tutti i progressi</button>
+          <button class="btn bad" (click)="confirmingReset.set(true)">
+            Azzera tutti i progressi
+          </button>
         } @else {
           <div class="card confirm">
             <p class="small">
-              Sei sicuro? Cancella per sempre tutti i progressi salvati su questo dispositivo. Non si può annullare.
+              Sei sicuro? Cancella per sempre tutti i progressi salvati su questo dispositivo. Non
+              si può annullare.
             </p>
             <div class="row">
               <button class="btn ghost" (click)="confirmingReset.set(false)">Annulla</button>
@@ -103,7 +120,7 @@ import { Level } from '../../core/models';
         }
       </section>
 
-      <p class="muted small center">English Coach · {{ store.xp() }} XP totali</p>
+      <p class="muted small center">English Coach v{{ version }} · {{ store.xp() }} XP totali</p>
     </main>
   `,
   styles: `
@@ -180,6 +197,7 @@ import { Level } from '../../core/models';
 export class SettingsPage {
   readonly store = inject(StoreService);
   readonly speech = inject(SpeechService);
+  readonly version = APP_VERSION;
   readonly s = this.store.settings;
   readonly levels = LEVELS;
   readonly message = signal('');

@@ -3,11 +3,18 @@ import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } fro
 import { toSignal } from '@angular/core/rxjs-interop';
 import { filter, map } from 'rxjs';
 import { StoreService } from './core/store.service';
+import { UpdateService } from './core/update.service';
 
 @Component({
   selector: 'app-root',
   imports: [RouterOutlet, RouterLink, RouterLinkActive],
   template: `
+    @if (update.updateReady()) {
+      <div class="update-banner">
+        <span>🚀 Nuova versione disponibile</span>
+        <button class="btn" type="button" (click)="update.activate()">Aggiorna</button>
+      </div>
+    }
     <router-outlet />
     @if (!focusMode()) {
       <nav class="tabbar">
@@ -56,13 +63,18 @@ import { StoreService } from './core/store.service';
       color: var(--ink-soft);
       font-size: 0.7rem;
       font-weight: 700;
-      transition: background 0.2s, color 0.2s;
+      transition:
+        background 0.2s,
+        color 0.2s;
     }
     .ico {
       font-size: 1.35rem;
       filter: grayscale(0.9);
       opacity: 0.7;
-      transition: filter 0.2s, opacity 0.2s, transform 0.2s;
+      transition:
+        filter 0.2s,
+        opacity 0.2s,
+        transform 0.2s;
     }
     .tab.on {
       color: var(--ink);
@@ -87,11 +99,37 @@ import { StoreService } from './core/store.service';
       display: grid;
       place-items: center;
     }
+    .update-banner {
+      position: fixed;
+      top: calc(env(safe-area-inset-top) + 10px);
+      left: 14px;
+      right: 14px;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 10px 10px 16px;
+      border-radius: 16px;
+      background: var(--ink);
+      color: var(--bg);
+      font-weight: 700;
+      font-size: 0.88rem;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2);
+    }
+    .update-banner .btn {
+      width: auto;
+      flex-shrink: 0;
+      padding: 8px 14px;
+      min-height: auto;
+      box-shadow: none;
+    }
   `,
 })
 export class App {
   private router = inject(Router);
   private store = inject(StoreService);
+  readonly update = inject(UpdateService);
 
   readonly tabs = [
     { path: '/', icon: '🏡', label: 'Home' },
