@@ -70,7 +70,7 @@ import { Level } from '../../core/models';
             (change)="store.updateSettings({ autoSpeak: $any($event.target).checked })"
           />
         </label>
-        <button class="btn ghost" (click)="speech.speak('Hello! This is how I sound. Nice to meet you.')">🔊 Prova la voce</button>
+        <button class="btn ghost" (click)="speech.speak('Hello! This is how I sound. I can also say numbers, like twenty-three.')">🔊 Prova la voce</button>
       </section>
 
       <section class="card stack">
@@ -88,7 +88,19 @@ import { Level } from '../../core/models';
         @if (message()) {
           <p class="small msg">{{ message() }}</p>
         }
-        <button class="btn bad" (click)="reset()">Azzera tutti i progressi</button>
+        @if (!confirmingReset()) {
+          <button class="btn bad" (click)="confirmingReset.set(true)">Azzera tutti i progressi</button>
+        } @else {
+          <div class="card confirm">
+            <p class="small">
+              Sei sicuro? Cancella per sempre tutti i progressi salvati su questo dispositivo. Non si può annullare.
+            </p>
+            <div class="row">
+              <button class="btn ghost" (click)="confirmingReset.set(false)">Annulla</button>
+              <button class="btn bad" (click)="reset()">Sì, azzera tutto</button>
+            </div>
+          </div>
+        }
       </section>
 
       <p class="muted small center">English Coach · {{ store.xp() }} XP totali</p>
@@ -152,6 +164,10 @@ import { Level } from '../../core/models';
     .row .btn {
       flex: 1;
     }
+    .confirm {
+      border-color: var(--bad);
+      gap: 10px;
+    }
     .msg {
       font-weight: 700;
       color: var(--good);
@@ -167,6 +183,7 @@ export class SettingsPage {
   readonly s = this.store.settings;
   readonly levels = LEVELS;
   readonly message = signal('');
+  readonly confirmingReset = signal(false);
 
   readonly goals = [
     { label: 'Relax', xp: 20 },
@@ -205,12 +222,8 @@ export class SettingsPage {
   }
 
   reset(): void {
-    // doppia conferma tramite un secondo tocco per evitare dialog bloccanti
-    if (this.message() !== 'Tocca di nuovo per confermare l’azzeramento.') {
-      this.message.set('Tocca di nuovo per confermare l’azzeramento.');
-      return;
-    }
     this.store.reset();
+    this.confirmingReset.set(false);
     this.message.set('Progressi azzerati.');
   }
 }

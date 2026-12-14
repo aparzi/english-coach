@@ -11,6 +11,14 @@
         🇮🇹
       </button>
     </header>
+    @if (!finished()) {
+      <div class="chat-progress">
+        <div class="progress-track">
+          <div class="progress-fill" [style.width.%]="(Math.min(step(), d.steps.length) / d.steps.length) * 100"></div>
+        </div>
+        <span class="small muted count">{{ Math.min(step() + 1, d.steps.length) }}/{{ d.steps.length }}</span>
+      </div>
+    }
 
     <div class="msgs" #scroller>
       <div class="setting">

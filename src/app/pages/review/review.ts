@@ -11,9 +11,11 @@ interface Card {
   word: Word;
   reverse: boolean; // true = mostra l'italiano, indovina l'inglese
   retry: boolean;
+  attempts: number;
 }
 
 const MAX_CARDS = 20;
+const MAX_RETRIES = 3; // oltre questi tentativi, la carta passa oltre invece di restare in coda all'infinito
 
 @Component({
   selector: 'app-review',
@@ -52,7 +54,7 @@ export class ReviewPage implements OnInit {
     const words = this.free()
       ? sample(this.store.learnedWords(), 10)
       : shuffle(this.store.dueWords()).slice(0, MAX_CARDS);
-    const cards = words.map((word) => ({ word, reverse: Math.random() < 0.5, retry: false }));
+    const cards = words.map((word) => ({ word, reverse: Math.random() < 0.5, retry: false, attempts: 0 }));
     this.queue.set(cards);
     this.total.set(cards.length);
     if (cards.length === 0) this.finished.set(true);
@@ -81,9 +83,9 @@ export class ReviewPage implements OnInit {
         this.store.addXp(2);
       }
     }
-    if (!knew) {
-      // la ripropongo alla fine della sessione
-      this.queue.update((q) => [...q, { ...c, retry: true }]);
+    if (!knew && c.attempts + 1 < MAX_RETRIES) {
+      // la ripropongo alla fine della sessione, fino a un numero massimo di tentativi
+      this.queue.update((q) => [...q, { ...c, retry: true, attempts: c.attempts + 1 }]);
     }
     if (navigator.vibrate) navigator.vibrate(knew ? 20 : [30, 40, 30]);
     this.flipped.set(false);

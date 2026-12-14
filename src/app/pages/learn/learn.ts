@@ -94,6 +94,9 @@ export class LearnPage {
     }
     const toCheck = this.batch().filter((w) => !this.skipped().includes(w));
     if (toCheck.length === 0) {
+      this.questions.set([]);
+      this.qIndex.set(0);
+      this.correct.set(0);
       this.earned.set(5);
       this.store.addXp(5);
       this.phase.set('done');

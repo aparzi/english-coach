@@ -48,6 +48,7 @@ export class DialogueChatPage implements OnInit {
   readonly draft = signal('');
 
   private scroller = viewChild<ElementRef<HTMLElement>>('scroller');
+  protected readonly Math = Math;
 
   readonly finalScore = computed(() => {
     const s = this.scores();
@@ -175,11 +176,10 @@ export class DialogueChatPage implements OnInit {
         { from: 'me', en: text },
         {
           from: 'coach',
-          en: 'Non ho capito bene 🤔. Prova a riformulare, oppure guarda le risposte suggerite.',
+          en: 'Non ho capito bene 🤔. Riprova, oppure passa a "Scegli" per vedere le risposte suggerite.',
           tone: 'warn',
         },
       ]);
-      this.mode.set('choose');
       this.scrollDown();
     }
   }
@@ -234,6 +234,9 @@ export class DialogueChatPage implements OnInit {
     this.scores.set([]);
     this.finished.set(false);
     this.revealed.set(new Set());
+    this.mode.set('choose');
+    this.heard.set(null);
+    this.draft.set('');
     this.ngOnInit();
   }
 }

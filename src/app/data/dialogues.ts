@@ -142,10 +142,10 @@ export const DIALOGUES: Dialogue[] = [
         ],
       },
       {
-        bot: 'Thank you. Breakfast is served from 7 to 10. Would you like a wake-up call?',
+        bot: 'Thank you. Breakfast is served from seven to ten. Would you like a wake-up call?',
         botIt: 'Grazie. La colazione è dalle 7 alle 10. Desidera la sveglia telefonica?',
         options: [
-          { en: 'Yes, please. At 7:30, if possible.', it: 'Sì, alle 7:30 se possibile.', quality: 'best' },
+          { en: 'Yes, please. At seven thirty, if possible.', it: 'Sì, alle 7:30 se possibile.', quality: 'best' },
           { en: "No, thanks. I'll use my phone.", it: 'No grazie, uso il telefono.', quality: 'best' },
           { en: 'I wake up me alone.', it: 'Mi sveglio da solo.', quality: 'wrong', feedback: 'Il riflessivo non si traduce così. Meglio: "No thanks, I\'ll set an alarm".' },
         ],
@@ -160,7 +160,7 @@ export const DIALOGUES: Dialogue[] = [
         ],
       },
       {
-        bot: "Here's your key card. Your room is 512, on the fifth floor. The lift is on your right.",
+        bot: "Here's your key card. Your room is five one two, on the fifth floor. The lift is on your right.",
         botIt: 'Ecco la tessera. La stanza è la 512, al quinto piano. L’ascensore è alla sua destra.',
         options: [
           { en: 'Thank you very much. Have a good night!', it: 'Grazie mille. Buona serata!', quality: 'best' },
@@ -193,7 +193,7 @@ export const DIALOGUES: Dialogue[] = [
         bot: 'I see. Do you have a temperature?',
         botIt: 'Capisco. Ha la febbre?',
         options: [
-          { en: 'Yes, about 38 degrees last night.', it: 'Sì, circa 38 ieri sera.', quality: 'best' },
+          { en: 'Yes, about thirty-eight degrees last night.', it: 'Sì, circa 38 ieri sera.', quality: 'best' },
           { en: "No, I don't think so.", it: 'No, non credo.', quality: 'best' },
           { en: 'The temperature outside is cold.', it: 'Fuori fa freddo.', quality: 'wrong', feedback: '"Temperature" qui significa febbre, non il meteo.' },
         ],
@@ -281,7 +281,7 @@ export const DIALOGUES: Dialogue[] = [
         botIt: 'Grazie per essere qui oggi. Può iniziare parlandomi un po’ di sé?',
         options: [
           { en: "Sure. I'm a project manager with five years of experience in the tech industry.", it: 'Certo. Sono un project manager con cinque anni di esperienza nel settore tech.', quality: 'best' },
-          { en: 'I was born in 1990 in Milan and I have two cats.', it: 'Sono nato nel 1990 a Milano e ho due gatti.', quality: 'ok', feedback: 'Grammaticalmente giusto, ma in un colloquio parla della tua carriera.' },
+          { en: 'I was born in nineteen ninety in Milan and I have two cats.', it: 'Sono nato nel 1990 a Milano e ho due gatti.', quality: 'ok', feedback: 'Grammaticalmente giusto, ma in un colloquio parla della tua carriera.' },
           { en: 'I have experience of five years.', it: 'Ho esperienza di cinque anni.', quality: 'wrong', feedback: 'Struttura italiana. Meglio: "I have five years of experience".' },
         ],
       },
